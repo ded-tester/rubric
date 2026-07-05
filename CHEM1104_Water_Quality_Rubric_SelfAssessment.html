@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CHEM1104 · Water Quality Report — Student Self-Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#132B2E;
+    --paper:#F1F6F5;
+    --paper-line:#DDE7E5;
+    --teal:#0F4C4F;
+    --aqua:#2F8F9D;
+    --aqua-light:#CFE9EC;
+    --coral:#D96C55;
+    --gold:#D9A441;
+    --green:#3E8E5B;
+    --mono: 'IBM Plex Mono', monospace;
+    --display: 'Space Grotesk', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0/100% 28px,
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    min-height:100vh;
+  }
+  .wrap{max-width:1040px; margin:0 auto; padding:40px 24px 80px;}
+
+  header.top{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:3px solid var(--teal);
+    padding-bottom:18px; margin-bottom:28px; gap:20px; flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:var(--mono); font-size:12.5px; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--aqua); margin:0 0 6px;
+  }
+  h1{
+    font-family:var(--display); font-weight:700; font-size:clamp(24px,3.2vw,34px);
+    margin:0; line-height:1.15; color:var(--teal);
+  }
+  .top-meta{
+    font-family:var(--mono); font-size:12.5px; color:var(--ink); opacity:.75;
+    text-align:right;
+  }
+
+  .layout{ display:grid; grid-template-columns: 1fr 260px; gap:28px; align-items:start; }
+  @media (max-width:820px){ .layout{grid-template-columns:1fr;} .gauge-col{order:-1;} }
+
+  .id-fields{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:30px;
+  }
+  .id-fields label{
+    display:block; font-family:var(--mono); font-size:11px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--teal); margin-bottom:6px;
+  }
+  .id-fields input{
+    width:100%; padding:9px 10px; border:1.5px solid var(--paper-line);
+    background:#fff; border-radius:4px; font-family:var(--body); font-size:14px; color:var(--ink);
+  }
+  .id-fields input:focus{outline:none; border-color:var(--aqua);}
+
+  .criterion{
+    background:#fff; border:1.5px solid var(--paper-line); border-radius:8px;
+    padding:20px 22px; margin-bottom:18px; position:relative;
+  }
+  .criterion::before{
+    content:attr(data-idx);
+    position:absolute; top:-12px; left:18px; background:var(--teal); color:#fff;
+    font-family:var(--mono); font-size:12px; padding:2px 9px; border-radius:3px;
+  }
+  .crit-head{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:6px; flex-wrap:wrap;}
+  .crit-title{ font-family:var(--display); font-weight:600; font-size:17px; color:var(--ink); }
+  .crit-weight{ font-family:var(--mono); font-size:13px; color:var(--aqua); white-space:nowrap;}
+  .crit-desc{ font-size:13.5px; color:#3d4f52; line-height:1.5; margin:0 0 16px; }
+
+  .levels{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  @media (max-width:640px){ .levels{grid-template-columns:1fr 1fr;} }
+  .level-btn{
+    cursor:pointer; border:1.5px solid var(--paper-line); background:var(--paper);
+    border-radius:6px; padding:11px 8px; text-align:center; transition:all .15s ease;
+  }
+  .level-btn:hover{ border-color:var(--aqua); }
+  .level-btn .lvl-name{ display:block; font-family:var(--display); font-weight:600; font-size:13px; margin-bottom:3px;}
+  .level-btn .lvl-pts{ display:block; font-family:var(--mono); font-size:12px; color:#5c6e70;}
+  .level-btn.selected{
+    background:var(--teal); border-color:var(--teal);
+  }
+  .level-btn.selected .lvl-name, .level-btn.selected .lvl-pts{ color:#fff; }
+
+  .note-row{ margin-top:14px; }
+  .note-row textarea{
+    width:100%; min-height:52px; resize:vertical; border:1.5px solid var(--paper-line);
+    border-radius:5px; padding:9px 10px; font-family:var(--body); font-size:13px; color:var(--ink);
+  }
+  .note-row label{ font-family:var(--mono); font-size:11px; letter-spacing:.05em; color:#5c6e70; display:block; margin-bottom:5px;}
+
+  /* Gauge column — the "beaker" signature element */
+  .gauge-col{ position:sticky; top:24px; }
+  .beaker-card{
+    background:#fff; border:1.5px solid var(--paper-line); border-radius:10px; padding:20px 18px 24px;
+    text-align:center;
+  }
+  .beaker-label{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--teal); margin-bottom:14px;}
+  svg#beaker{ width:100%; max-width:150px; height:auto; }
+  .total-score{ font-family:var(--display); font-weight:700; font-size:30px; color:var(--teal); margin:14px 0 2px; }
+  .total-sub{ font-family:var(--mono); font-size:12px; color:#5c6e70; margin-bottom:16px;}
+  .grade-tag{
+    display:inline-block; font-family:var(--mono); font-size:12px; padding:4px 12px;
+    border-radius:20px; background:var(--aqua-light); color:var(--teal); margin-bottom:18px;
+  }
+  .btn{
+    display:block; width:100%; font-family:var(--body); font-weight:600; font-size:13.5px;
+    padding:11px 10px; border-radius:6px; border:none; cursor:pointer; margin-top:8px;
+    transition:opacity .15s ease;
+  }
+  .btn:hover{ opacity:.88; }
+  .btn-primary{ background:var(--teal); color:#fff; }
+  .btn-secondary{ background:transparent; color:var(--teal); border:1.5px solid var(--paper-line); }
+
+  footer.foot{
+    margin-top:36px; font-family:var(--mono); font-size:11.5px; color:#5c6e70; text-align:center;
+  }
+
+  @media print{
+    .btn, .level-btn:not(.selected){display:none;}
+    body{background:#fff;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="capture-area">
+
+  <header class="top">
+    <div>
+      <p class="eyebrow">Digital Literacy &amp; ICT · Chemistry Pathway</p>
+      <h1>Water Quality Report<br>Student Self-Assessment</h1>
+    </div>
+    <div class="top-meta">CHEM1104 · Project-Oriented Based Learning<br>Rubric v1.0</div>
+  </header>
+
+  <div class="id-fields">
+    <div>
+      <label for="f-name">Student name</label>
+      <input type="text" id="f-name" placeholder="Full name" />
+    </div>
+    <div>
+      <label for="f-group">Group / water source</label>
+      <input type="text" id="f-group" placeholder="e.g., Group 3 — Well water" />
+    </div>
+    <div>
+      <label for="f-date">Date</label>
+      <input type="date" id="f-date" />
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="criteria-col" id="criteria-col"></div>
+
+    <div class="gauge-col">
+      <div class="beaker-card">
+        <p class="beaker-label">Total Score</p>
+        <svg id="beaker" viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="beakerClip">
+              <path d="M30 8 H70 L70 20 L86 140 Q86 152 74 152 H26 Q14 152 14 140 L30 20 Z"/>
+            </clipPath>
+          </defs>
+          <path d="M30 8 H70 L70 20 L86 140 Q86 152 74 152 H26 Q14 152 14 140 L30 20 Z"
+                fill="#fff" stroke="#0F4C4F" stroke-width="2.5"/>
+          <rect id="water" x="10" y="152" width="80" height="0" fill="#2F8F9D" clip-path="url(#beakerClip)"/>
+          <line x1="14" y1="45" x2="22" y2="45" stroke="#0F4C4F" stroke-width="1.4"/>
+          <line x1="14" y1="82" x2="22" y2="82" stroke="#0F4C4F" stroke-width="1.4"/>
+          <line x1="14" y1="119" x2="22" y2="119" stroke="#0F4C4F" stroke-width="1.4"/>
+          <rect x="24" y="4" width="52" height="6" fill="#0F4C4F"/>
+        </svg>
+        <div class="total-score"><span id="total-num">0</span> / 100</div>
+        <div class="total-sub" id="total-status">No scores selected yet</div>
+        <span class="grade-tag" id="grade-tag">—</span>
+        <button class="btn btn-primary" id="download-btn">Download as PDF</button>
+        <button class="btn btn-secondary" id="reset-btn">Reset all</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">Complete every criterion honestly before submitting alongside your final report. This self-assessment does not replace instructor grading.</footer>
+</div>
+
+<script>
+const RUBRIC = [
+  {
+    title: "Accuracy of Chemical Analysis & Calculations",
+    weight: 30,
+    desc: "Correct application of chemistry knowledge to interpret water quality data (pH, hardness, turbidity, contaminants) against WHO/national standards, with precise digital/computational calculations.",
+    levels: ["Needs Work","Fair","Good","Excellent"]
+  },
+  {
+    title: "Analytical Interpretation & Recommendation",
+    weight: 25,
+    desc: "Sound reasoning connecting results to likely causes, with a realistic, well-justified remediation recommendation.",
+    levels: ["Needs Work","Fair","Good","Excellent"]
+  },
+  {
+    title: "Word Processing & Digital Tool Use",
+    weight: 20,
+    desc: "Correct and purposeful use of styles, table of contents, headers/footers, embedded tables/charts, citations, and mail merge.",
+    levels: ["Needs Work","Fair","Good","Excellent"]
+  },
+  {
+    title: "Report Structure & Professional Formatting",
+    weight: 15,
+    desc: "Document is logically structured, consistent, error-free, and reads as a professional lab report.",
+    levels: ["Needs Work","Fair","Good","Excellent"]
+  },
+  {
+    title: "Presentation to Client",
+    weight: 10,
+    desc: "Oral/visual presentation of findings and recommendations. Demonstrates confidence, clarity, and effective communication.",
+    levels: ["Needs Work","Fair","Good","Excellent"]
+  }
+];
+
+const MULTIPLIERS = [0.25, 0.5, 0.75, 1.0];
+const scores = new Array(RUBRIC.length).fill(null);
+
+const col = document.getElementById('criteria-col');
+
+RUBRIC.forEach((c, i) => {
+  const card = document.createElement('div');
+  card.className = 'criterion';
+  card.setAttribute('data-idx', String(i+1).padStart(2,'0'));
+
+  card.innerHTML = `
+    <div class="crit-head">
+      <div class="crit-title">${c.title}</div>
+      <div class="crit-weight">${c.weight}% of total</div>
+    </div>
+    <p class="crit-desc">${c.desc}</p>
+    <div class="levels" data-crit="${i}">
+      ${c.levels.map((name, li) => `
+        <div class="level-btn" data-crit="${i}" data-level="${li}">
+          <span class="lvl-name">${name}</span>
+          <span class="lvl-pts">${Math.round(c.weight * MULTIPLIERS[li])} pts</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="note-row">
+      <label>Note to yourself (optional)</label>
+      <textarea placeholder="What would make this stronger?" data-note="${i}"></textarea>
+    </div>
+  `;
+  col.appendChild(card);
+});
+
+col.addEventListener('click', (e) => {
+  const btn = e.target.closest('.level-btn');
+  if (!btn) return;
+  const crit = parseInt(btn.getAttribute('data-crit'));
+  const level = parseInt(btn.getAttribute('data-level'));
+  scores[crit] = level;
+
+  document.querySelectorAll(`.level-btn[data-crit="${crit}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  updateTotal();
+});
+
+function updateTotal(){
+  let total = 0;
+  let answered = 0;
+  RUBRIC.forEach((c, i) => {
+    if (scores[i] !== null){
+      total += c.weight * MULTIPLIERS[scores[i]];
+      answered++;
+    }
+  });
+  total = Math.round(total);
+
+  document.getElementById('total-num').textContent = total;
+  const pct = Math.max(0, Math.min(100, total));
+  document.getElementById('water').setAttribute('y', 152 - (pct/100)*107);
+  document.getElementById('water').setAttribute('height', (pct/100)*107);
+
+  const statusEl = document.getElementById('total-status');
+  const tagEl = document.getElementById('grade-tag');
+
+  if (answered === 0){
+    statusEl.textContent = 'No scores selected yet';
+    tagEl.textContent = '—';
+    tagEl.style.background = '#CFE9EC';
+    tagEl.style.color = '#0F4C4F';
+  } else {
+    statusEl.textContent = answered < RUBRIC.length
+      ? `${answered} of ${RUBRIC.length} criteria rated`
+      : 'All criteria rated';
+
+    let grade, color, bg;
+    if (total >= 85){ grade='Excellent'; color='#215B3A'; bg='#DCEFE2'; }
+    else if (total >= 70){ grade='Good'; color='#0F4C4F'; bg='#CFE9EC'; }
+    else if (total >= 50){ grade='Fair'; color='#8A5A17'; bg='#F3E3C4'; }
+    else { grade='Needs Work'; color='#9C3B27'; bg='#F6DAD2'; }
+    tagEl.textContent = grade;
+    tagEl.style.background = bg;
+    tagEl.style.color = color;
+  }
+}
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  scores.fill(null);
+  document.querySelectorAll('.level-btn.selected').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('textarea').forEach(t => t.value = '');
+  updateTotal();
+});
+
+document.getElementById('download-btn').addEventListener('click', () => {
+  const name = document.getElementById('f-name').value || 'student';
+  const area = document.getElementById('capture-area');
+  const btns = area.querySelectorAll('.btn');
+  btns.forEach(b => b.style.visibility = 'hidden');
+
+  html2canvas(area, { scale: 2, backgroundColor: '#F1F6F5' }).then(canvas => {
+    btns.forEach(b => b.style.visibility = 'visible');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'pt', 'a4');
+    const pageW = pdf.internal.pageSize.getWidth();
+    const imgW = pageW - 40;
+    const imgH = canvas.height * imgW / canvas.width;
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 20, 20, imgW, imgH);
+    pdf.save(`WaterQualityReport_SelfAssessment_${name.replace(/\s+/g,'_')}.pdf`);
+  });
+});
+
+updateTotal();
+</script>
+</body>
+</html>
